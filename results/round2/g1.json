@@ -1,0 +1,11 @@
+{
+  "G1": {
+    "n_pairs": 6277,
+    "r1_two_good_photos": 0.5868005731325883,
+    "median_good_photos": 1.0,
+    "projected_reliability": 0.5868005731325883,
+    "target_met": false,
+    "share_obs_with_good_photo": 0.6157006683466637,
+    "mean_photos_per_obs": 1.5669716226580475
+  }
+}

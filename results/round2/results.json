@@ -1,0 +1,135 @@
+{
+  "G1": {
+    "n_pairs": 6277,
+    "r1_two_good_photos": 0.5868005731325883,
+    "median_good_photos": 1.0,
+    "projected_reliability": 0.5868005731325883,
+    "target_met": false,
+    "share_obs_with_good_photo": 0.6157006683466637,
+    "mean_photos_per_obs": 1.5669716226580475
+  },
+  "K1_R2": {
+    "deg": 1.0,
+    "n_labelled": 1335,
+    "cv_accuracy": 0.9632958801498127,
+    "n_cells": 142,
+    "n_obs": 3557,
+    "slope": 0.03864923609222315,
+    "ci": [
+      -0.0323217598994337,
+      0.11113290819869122
+    ],
+    "pass": false
+  },
+  "K1_GB": {
+    "deg": 0.5,
+    "n_labelled": 517,
+    "cv_accuracy": 0.9825918762088974,
+    "n_cells": 51,
+    "n_obs": 916,
+    "slope": -0.09065264091353653,
+    "ci": [
+      -0.5879818846579324,
+      -0.047511708497944595
+    ],
+    "pass": false
+  },
+  "corr_share_T": -0.34405177193510783,
+  "n": {
+    "residents": {
+      "obs": 6608,
+      "cells": 230,
+      "species": 10
+    },
+    "migrants": {
+      "obs": 13919,
+      "cells": 519,
+      "species": 3
+    },
+    "unclassified": {
+      "obs": 15981,
+      "cells": 442,
+      "species": 7
+    },
+    "all": {
+      "obs": 36508,
+      "cells": 557,
+      "species": 20
+    },
+    "flies": {
+      "obs": 2617,
+      "cells": 136,
+      "species": 4
+    }
+  },
+  "H5_residents": {
+    "slope": -0.05208108677061185,
+    "ci": [
+      -0.13563073941184423,
+      0.05152541378182773
+    ]
+  },
+  "migrants": {
+    "slope": -0.026870215988215762,
+    "ci": [
+      -0.06314922426445554,
+      0.01173246179806661
+    ]
+  },
+  "H6_res_minus_mig": {
+    "slope": -0.02521087078239609,
+    "ci": [
+      -0.10738867609847168,
+      0.07294510407321393
+    ]
+  },
+  "H1_R2_all": {
+    "slope": -0.06377757997471063,
+    "ci": [
+      -0.10514446783335268,
+      -0.023143181019506135
+    ]
+  },
+  "control_flies": {
+    "slope": 0.03983165319232665,
+    "ci": [
+      -0.07102753036907422,
+      0.17469747320731352
+    ]
+  },
+  "res_minus_flies": {
+    "slope": -0.0919127399629385,
+    "ci": [
+      -0.24958537522196797,
+      0.068477700480411
+    ]
+  },
+  "sens_res_minus_mig_plus_unclassified": {
+    "slope": 0.013906543119148948,
+    "ci": [
+      -0.06164049715193055,
+      0.10284383514550438
+    ]
+  },
+  "H5_pass": false,
+  "H6_pass": false,
+  "H1_R2_pass": false,
+  "uninformative": true,
+  "per_species": {
+    "Chrysotoxum bicinctum": -0.3644634669589299,
+    "Chrysotoxum festivum": 0.06090831790980218,
+    "Dasysyrphus albostriatus": 0.1920563548926122,
+    "Episyrphus balteatus": -0.03557530766022847,
+    "Eupeodes corollae": -0.04107085406008243,
+    "Eupeodes luniger": 0.21708405444388168,
+    "Helophilus pendulus": -0.03586469574015538,
+    "Myathropa florea": -0.1114037250924047,
+    "Scaeva pyrastri": 0.03237679848185837,
+    "Sericomyia silentis": 0.01413868318794663,
+    "Sphaerophoria scripta": -0.05963991672100727,
+    "Syrphus ribesii": -0.09542980809143597,
+    "Syrphus torvus": -0.11697442062401797,
+    "Volucella inanis": -0.0327973529824519,
+    "Xanthogramma pedissequum": 0.09894523543452965
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "n_photos": 56805,
+  "auc_wasp": 0.9998683928900305,
+  "C_wasp": 21.54434690031882,
+  "auc_hornet": 0.9997772312517821,
+  "C_hornet": 2.782559402207126,
+  "auc_wasp_mirror": 0.9999563240348428,
+  "species_mean_W": {
+    "Mesembrina meridiana": -8.432,
+    "Calliphora vicina": -8.073,
+    "Musca domestica": -7.47,
+    "Lucilia sericata": -7.423,
+    "Volucella bombylans": -5.251,
+    "Volucella zonaria": -1.782,
+    "Volucella inanis": -0.995,
+    "Scaeva pyrastri": 0.863,
+    "Episyrphus balteatus": 1.017,
+    "Didea fasciata": 1.106,
+    "Syrphus torvus": 2.6,
+    "Helophilus pendulus": 2.745,
+    "Chrysotoxum bicinctum": 3.021,
+    "Sericomyia silentis": 3.322,
+    "Eupeodes corollae": 3.323,
+    "Myathropa florea": 3.342,
+    "Eupeodes luniger": 3.372,
+    "Syrphus ribesii": 3.405,
+    "Sphaerophoria scripta": 3.947,
+    "Milesia crabroniformis": 4.112,
+    "Dasysyrphus albostriatus": 4.584,
+    "Xanthogramma citrofasciatum": 4.693,
+    "Chrysotoxum festivum": 4.912,
+    "Xanthogramma pedissequum": 5.316,
+    "Vespa crabro": 5.384,
+    "Spilomyia diophthalma": 5.728,
+    "Temnostoma vespiforme": 5.783,
+    "Chrysotoxum cautum": 6.401,
+    "Dolichovespula media": 7.834,
+    "Vespula vulgaris": 8.53,
+    "Dolichovespula saxonica": 8.915,
+    "Vespula germanica": 9.054
+  },
+  "n_mimic_photos": 37330,
+  "n_mimic_cells": 258,
+  "n_mimic_species_cells": 1606,
+  "n_fly_photos": 3323,
+  "n_fly_cells": 83,
+  "corr_share_T": -0.5238391876507161,
+  "corr_ratio_T": -0.013785695795639822,
+  "uninformative_collinear": false,
+  "H1": {
+    "slope": -0.03060038548778775,
+    "ci": [
+      -0.07422928448632923,
+      0.012721416186911937
+    ]
+  },
+  "H1_control_fly": {
+    "slope": 0.07146066515628738,
+    "ci": [
+      -0.02576279654698048,
+      0.19222481271110362
+    ]
+  },
+  "H1_diff": {
+    "slope": -0.10206105064407513,
+    "ci": [
+      -0.22682506840923794,
+      0.00423729572259835
+    ]
+  },
+  "K3_T": {
+    "slope": 0.02030133098135072,
+    "ci": [
+      -0.0192986467657621,
+      0.07369961803040306
+    ]
+  },
+  "H1_pass": false,
+  "K3_pass": false,
+  "H2": {
+    "slope": -0.010534792881156538,
+    "ci": [
+      -0.05352310684452926,
+      0.03561573009992431
+    ]
+  },
+  "H2_pass": false,
+  "H3": {
+    "slopes": {
+      "Chrysotoxum bicinctum": -0.3420150918424288,
+      "Chrysotoxum cautum": -0.2005504087035472,
+      "Chrysotoxum festivum": -0.01184259568223563,
+      "Dasysyrphus albostriatus": -0.08929155962356422,
+      "Episyrphus balteatus": 0.00883168374784743,
+      "Eupeodes corollae": -0.07741650511090753,
+      "Eupeodes luniger": -0.045106147002031666,
+      "Helophilus pendulus": -0.09824618726758039,
+      "Myathropa florea": -0.0013741806016282498,
+      "Scaeva pyrastri": 0.012663355344547322,
+      "Sericomyia silentis": 0.11111089767730808,
+      "Sphaerophoria scripta": -0.017441425031985924,
+      "Syrphus ribesii": -0.006131899118940465,
+      "Syrphus torvus": -0.14420548378209702,
+      "Temnostoma vespiforme": 0.0829470774817197,
+      "Volucella inanis": 0.003922768993747355,
+      "Xanthogramma citrofasciatum": -0.11454049051388504,
+      "Xanthogramma pedissequum": -0.17084350777990118
+    },
+    "n_species": 18,
+    "n_positive": 5,
+    "p_sign": 0.98455810546875
+  },
+  "H3_pass": false,
+  "H4": {
+    "slope": 0.02078408290200602,
+    "ci": [
+      -0.079612170547581,
+      0.08827031747828887
+    ],
+    "n_photos": 4375,
+    "n_cells": 141
+  },
+  "H4_pass": false,
+  "K1": {
+    "n_labelled": 779,
+    "n_red_labelled": 271,
+    "cv_accuracy": 0.9602053915275995,
+    "classifier_ok": true,
+    "n_cells": 90,
+    "slope": -0.03667132293596042,
+    "ci": [
+      -0.1090089536372811,
+      0.051512866326246666
+    ],
+    "spearman": -0.09362812090100217,
+    "pass": false
+  },
+  "K2": {
+    "status": "skipped: Leavey et al. 2021 per-species scores not available"
+  }
+}

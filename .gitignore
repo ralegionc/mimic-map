@@ -1,0 +1,8 @@
+data/derived/emb/
+data/*.log
+__pycache__/
+.pytest_cache/
+*.pyc
+data/derived/emb_r2/
+data/raw/
+data/labels/pose_sheets/

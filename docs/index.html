@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimic Map</title>
+<style>
+  :root {
+    --bg: #070b14; --panel: #0d1424; --land: #121a2b; --edge: #24304a;
+    --ink: #e8ecf5; --dim: #8a94ab; --wasp: #ffc21a; --fly: #5fd0ff; --good: #7dffb0; --bad: #ff6b8a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 28px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+  .lede { color: var(--dim); max-width: 760px; margin: 8px 0 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 12px 24px 40px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px 32px; } header { padding: 20px 16px 4px; } }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .controls button, .controls select { background: var(--panel); color: var(--ink); border: 1px solid var(--edge); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .controls button.on { border-color: var(--wasp); color: var(--wasp); box-shadow: 0 0 12px rgba(255,194,26,.25); }
+  #map { width: 100%; height: auto; display: block; background: var(--bg); border-radius: 12px; }
+  .cell { stroke: none; transition: opacity .15s; }
+  .cell:hover { stroke: #fff; stroke-width: 1.2; }
+  #legend { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 12px; margin-top: 6px; }
+  #legend .bar { flex: 1; height: 8px; border-radius: 4px; }
+  aside { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 16px 18px; align-self: start; }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 0 0 10px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--edge); font-size: 13.5px; }
+  .row:last-child { border: 0; }
+  .pass { color: var(--good); } .fail { color: var(--bad); }
+  #tip { position: fixed; pointer-events: none; background: rgba(13,20,36,.96); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; display: none; max-width: 260px; z-index: 5; }
+  #tip b { color: var(--wasp); }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; color: var(--dim); font-size: 12.5px; }
+  a { color: var(--fly); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mimic Map</h1>
+  <p class="lede">Harmless hoverflies copy wasps. The copy should only pay where birds have learned that yellow and black means a sting. Each square is a 2&deg; cell of Europe. Hover to see how wasp-like the local hoverflies look, how common wasps are, and how warm the summer is.</p>
+</header>
+<main>
+  <section>
+    <div class="controls" id="controls">
+      <button data-layer="adj" class="on">Mimic wasp-likeness</button>
+      <button data-layer="share">Wasp share</button>
+      <button data-layer="t">Summer temperature</button>
+      <button data-layer="red">Volucella red-tailed form</button>
+      <select id="species" aria-label="One species"><option value="">All 20 species</option></select>
+    </div>
+    <svg id="map" viewBox="0 0 900 820" role="img" aria-label="Map of Europe with 2 degree cells"></svg>
+    <div id="legend"><span id="lo"></span><div class="bar" id="bar"></div><span id="hi"></span></div>
+  </section>
+  <aside>
+    <h2>Pre-registered tests</h2>
+    <div id="score"></div>
+    <p style="color:var(--dim);font-size:12.5px;margin:12px 0 0" id="note"></p>
+  </aside>
+</main>
+<div id="tip"></div>
+<footer>Photos: iNaturalist contributors (open licences), scored by a BioCLIP wasp-vs-fly probe. Counts: iNaturalist research-grade records. Temperature: ERA5 June to August 2015 to 2024 via Open-Meteo. Code and method: see the repository README and PREREGISTRATION.md.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+const D = window.MIMIC, R = D.res;
+const svg = d3.select("#map");
+const proj = d3.geoAzimuthalEqualArea().rotate([-14, -54]).fitExtent([[10, 10], [890, 810]],
+  {type: "MultiPoint", coordinates: [[-10, 35.5], [5, 35.5], [34, 35.5], [34, 70.5], [12, 70.5], [-10, 60], [-10, 70.5]]});
+const path = d3.geoPath(proj);
+svg.append("g").selectAll("path").data(D.land.features).join("path")
+  .attr("d", path).attr("fill", "var(--land)").attr("stroke", "var(--edge)").attr("stroke-width", .5);
+const defs = svg.append("defs");
+defs.append("filter").attr("id", "glow").html('<feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>');
+
+function cellPoly(b) {
+  const [w, s, e, n] = b, pts = [];
+  for (let x = w; x <= e; x += .5) pts.push([x, s]);
+  for (let y = s; y <= n; y += .5) pts.push([e, y]);
+  for (let x = e; x >= w; x -= .5) pts.push([x, n]);
+  for (let y = n; y >= s; y -= .5) pts.push([w, y]);
+  return {type: "Polygon", coordinates: [pts.reverse()]};
+}
+const g = svg.append("g").attr("filter", "url(#glow)");
+const cells = g.selectAll("path").data(D.cells).join("path").attr("class", "cell").attr("d", d => path(cellPoly(d.b)));
+
+const sel = document.getElementById("species");
+D.species.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s; sel.appendChild(o); });
+
+const glowScale = d3.scaleLinear().domain([-1, -.4, 0, .4, 1]).range(["#2d6cdf", "#1b3a73", "#16213a", "#ffc21a", "#fff1b8"]).clamp(true);
+let layer = "adj";
+function value(d) {
+  const sp = sel.value;
+  if (layer === "adj") { if (sp === "") return d.adj; const v = d.sp[sp]; return v ? v[0] : null; }
+  if (layer === "share") return Math.log10(d.share + .01);
+  if (layer === "t") return d.t;
+  if (layer === "red") return d.red;
+}
+function draw() {
+  const vals = D.cells.map(value).filter(v => v !== null && v !== undefined);
+  let color, lo, hi;
+  if (layer === "adj") { const m = d3.quantile(vals.map(Math.abs).sort(d3.ascending), .95) || 1; color = v => glowScale(v / m); lo = "less wasp-like"; hi = "more wasp-like";
+    document.getElementById("bar").style.background = "linear-gradient(90deg,#2d6cdf,#1b3a73,#16213a,#ffc21a,#fff1b8)"; }
+  else if (layer === "red") { const s = d3.scaleSequential(d3.interpolateRgbBasis(["#f3f0e6", "#e0bf8f", "#d0804e", "#c2321f", "#ff4a3a"])).domain([0, 1]); color = s; lo = "white-tailed"; hi = "red-tailed";
+    document.getElementById("bar").style.background = "linear-gradient(90deg,#f3f0e6,#e0bf8f,#d0804e,#c2321f,#ff4a3a)"; }
+  else { const [a, b] = d3.extent(vals); const s = d3.scaleSequential(layer === "t" ? d3.interpolateInferno : d3.interpolateYlOrBr).domain([a, b]); color = s;
+    lo = layer === "t" ? a.toFixed(0) + " °C" : "few wasps"; hi = layer === "t" ? b.toFixed(0) + " °C" : "many wasps";
+    document.getElementById("bar").style.background = `linear-gradient(90deg,${d3.range(6).map(i => s(a + (b - a) * i / 5)).join(",")})`; }
+  document.getElementById("lo").textContent = lo; document.getElementById("hi").textContent = hi;
+  cells.attr("fill", d => { const v = value(d); return v === null || v === undefined ? "transparent" : color(v); })
+       .attr("opacity", d => { const v = value(d); return v === null || v === undefined ? 0 : .92; });
+}
+document.querySelectorAll("#controls button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#controls button").forEach(x => x.classList.remove("on")); b.classList.add("on"); layer = b.dataset.layer; draw(); });
+sel.onchange = () => { if (layer !== "adj") { layer = "adj"; document.querySelectorAll("#controls button").forEach(x => x.classList.toggle("on", x.dataset.layer === "adj")); } draw(); };
+
+const tip = document.getElementById("tip");
+cells.on("mousemove", (ev, d) => {
+  const sp = sel.value, s = sp !== "" && d.sp[sp];
+  tip.innerHTML = `<div>${d.b[1]}&ndash;${d.b[3]}&deg;N, ${d.b[0]}&ndash;${d.b[2]}&deg;E</div>
+    <div>mimic wasp-likeness: <b>${d.adj >= 0 ? "+" : ""}${d.adj.toFixed(2)}</b> (${d.n} photos)</div>
+    ${s ? `<div>${D.species[sp]}: <b>${s[0] >= 0 ? "+" : ""}${s[0].toFixed(2)}</b> (${s[1]})</div>` : ""}
+    <div>yellowjackets: ${d.wasp.toLocaleString()} of ${d.ins.toLocaleString()} insect records</div>
+    <div>summer mean: ${d.t} &deg;C</div>
+    ${d.red !== null ? `<div>Volucella red-tailed: ${(d.red * 100).toFixed(0)}% (bumblebees ${(d.brs * 100).toFixed(0)}% red)</div>` : ""}`;
+  tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (ev.clientY + 14) + "px";
+}).on("mouseleave", () => tip.style.display = "none");
+
+const f = x => (x >= 0 ? "+" : "") + x.toFixed(3), fc = c => `[${f(c[0])}, ${f(c[1])}]`;
+const rows = [
+  ["K1 bumblebee forms", R.K1.pass, `${f(R.K1.slope)} ${fc(R.K1.ci)}`],
+  ["K3 warmth", R.K3_pass, `${f(R.K3_T.slope)} ${fc(R.K3_T.ci)}`],
+  ["H1 wasp share", R.H1_pass, `${f(R.H1.slope)} ${fc(R.H1.ci)}`],
+  ["   flies (control)", null, `${f(R.H1_control_fly.slope)} ${fc(R.H1_control_fly.ci)}`],
+  ["H2 mimic:model ratio", R.H2_pass, `${f(R.H2.slope)} ${fc(R.H2.ci)}`],
+  ["H3 species agree", R.H3_pass, `${R.H3.n_positive}/${R.H3.n_species}, p ${R.H3.p_sign.toFixed(3)}`],
+  ["H4 hornets", R.H4_pass, `${f(R.H4.slope)} ${fc(R.H4.ci)}`],
+];
+document.getElementById("score").innerHTML = rows.map(([a, ok, v]) =>
+  `<div class="row"><span>${a}</span><span class="${ok === null ? "" : ok ? "pass" : "fail"}">${ok === null ? "" : ok ? "held" : "failed"}</span></div>
+   <div style="font-size:12px;color:var(--dim);margin:-2px 0 4px">${v}</div>`).join("");
+document.getElementById("note").textContent =
+  `${R.n_mimic_photos.toLocaleString()} mimic photos in ${R.n_mimic_cells} cells. Wasp share and temperature correlate at r = ${R.corr_share_T.toFixed(2)} across cells. Slopes are per SD with 95% block-bootstrap CIs.`;
+draw();
+</script>
+</body>
+</html>
