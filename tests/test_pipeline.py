@@ -97,7 +97,8 @@ def test_ri_fit_matches_dense_gls_and_dense_reml():
     b, lam = A.ri_fit(d, f, return_lambda=True)
     y, X = patsy.dmatrices(f, d, return_type="dataframe")
     y, Xv = y.values[:, 0], X.values
-    Z = (d.gcell.values[:, None] == np.unique(d.gcell.values)[None, :]).astype(float)
+    gcell = np.asarray(d.gcell)
+    Z = (gcell[:, None] == np.unique(gcell)[None, :]).astype(float)
 
     def dense(lm):
         V = np.eye(len(y)) + lm * Z @ Z.T
